@@ -4,22 +4,26 @@ from flask import Flask
 
 from vip_system import configs
 from account import instance
-from vip_system import db
-from vip_system import redis
 from vip_system import session
 
 
 APP_NAME = 'vip_system'
 
 
+def init_data():
+    from account.models.LevelConfigModel import LevelConfig
+    from account.models.ProductModel import Product
+    
+    LevelConfig.init_default_configs()
+    Product.init_default_products()
+
+
 def create_app():
     app = Flask(APP_NAME)
     app.config.from_object(configs.DefaultConfig)
     config_blueprint(app)
-    # config_logger(app)
-    config_db(app)
-    config_redis(app)
     config_session(app)
+    init_data()
     return app
 
 
@@ -37,14 +41,6 @@ def config_logger(app):
         'format': '%(asctime)s %(filename)s[line:%(lineno)d] %(levelname)s %(message)s',
     }
     logging.basicConfig(**config_dict)
-
-
-def config_db(app):
-    db.init_app(app)
-
-
-def config_redis(app):
-    redis.init_app(app)
 
 
 def config_session(app):
