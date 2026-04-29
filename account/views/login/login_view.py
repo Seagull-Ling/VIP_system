@@ -10,8 +10,9 @@ from flask.views import MethodView
 from framework.even_view import PostRPCView
 from exc.even_exception import LogicError, RespOK
 from account.models.UserModel import User
+from account.models.LevelConfigModel import LevelConfig
 from api import Api
-from .helpers import (algorithm_auth_login, make_random_str)
+from vip_system import session
 
 
 class Register(PostRPCView):
@@ -34,7 +35,9 @@ class Register(PostRPCView):
             raise LogicError(**ret)
 
         user_dict = User.register(params["username"], params["password"])
-        print(user_dict)
+        if user_dict['errcode'] != 0:
+            raise LogicError(**user_dict)
+        
         user_data = {
             "user_id": user_dict["data"].id
         }
@@ -48,7 +51,7 @@ class Register(PostRPCView):
 
 class Login(PostRPCView):
     """
-    新登录
+    登录
     """
     decorators = []
 
@@ -64,35 +67,37 @@ class Login(PostRPCView):
                 'errmsg': '登录失败，用户名或密码不能为空',
             }
             raise LogicError(**ret)
-        params = {
+        
+        login_params = {
             'username': str(params["username"]),
             'password': str(params["password"]),
         }
-        ret = User.login(**params)
+        ret = User.login(**login_params)
+        
         if ret['errcode'] != 0:
             ret = {
                 'errcode': 12008,
                 'errmsg': '登录失败，用户名或密码错误',
             }
             raise LogicError(**ret)
-        if ret["data"].active is False:
+        
+        user = ret["data"]
+        if not getattr(user, 'active', True):
             ret = {
                 'errcode': 12003,
                 'errmsg': '您的账号已被禁用，请联系机构管理员'
             }
             raise LogicError(**ret)
-
-        auth_code_params = {
-            "user_id": ret["data"].id,
-            "random_str": make_random_str(),
-            "timestamp": int(time.time())
-        }
-
-        ret_code = algorithm_auth_login(**auth_code_params)
-
+        
+        token = session.set_session(user.id)
+        
+        user_info = User.get_user_info(user.id)
+        
         ret_data = {
-            'token': str(ret_code),
+            'token': token,
+            'user_info': user_info,
         }
+        
         ret = {
             'errcode': 0,
             'errmsg': 'Login OK',
@@ -101,17 +106,15 @@ class Login(PostRPCView):
         return RespOK(**ret)
 
 
-class LogoutView(MethodView):
+class Logout(PostRPCView):
     """
     退出登录
     """
-    def post(self):
-        ret = {
-            'errcode': 0,
-            'errmsg': 'Logout ok',
-        }
-        return jsonify(ret)
-
-#
-# instance.add_url_rule('/login', view_func=Login.as_view('login'), methods=['POST'])
-# instance.add_url_rule('/logout', view_func=LogoutView.as_view('logout'), methods=['POST'])
+    params_dict = {}
+    
+    def logic_func(self, params):
+        token = self.request.headers.get('HTTP-X-TOKEN')
+        if token:
+            session.clear_session(token)
+        
+        return RespOK(errcode=0, errmsg='Logout ok', data={})

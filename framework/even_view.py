@@ -8,9 +8,7 @@ import re
 import types
 from flask import current_app, request, jsonify
 from flask.views import View
-from flask_login import current_user
 from werkzeug.exceptions import BadRequest
-from api import Api
 from exc import RespOK, LogicError, SysError
 
 
@@ -28,7 +26,7 @@ class PostRPCView(View):
     def dispatch_request(self):
         self.request = request
         self.current_app = current_app
-        self.current_user = current_user
+        self.current_user = None
 
         try:
             data = request.get_json()
