@@ -1,6 +1,6 @@
 import os
 import logging
-from flask import Flask, jsonify
+from flask import Flask, jsonify, send_from_directory
 
 from vip_system import configs
 from account import instance
@@ -27,6 +27,11 @@ def create_app():
     
     @app.route('/')
     def index():
+        web_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web')
+        return send_from_directory(web_dir, 'index.html')
+    
+    @app.route('/api/info')
+    def api_info():
         return jsonify({
             'name': 'VIP 会员管理系统',
             'version': '2.0',
@@ -125,3 +130,6 @@ def config_session(app):
 
 
 app = create_app()
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, debug=False)

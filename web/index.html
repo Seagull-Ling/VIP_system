@@ -1,12 +1,469 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>会员管理系统首页</title>
+    <title>VIP 会员管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+        .levels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        .level-card {
+            padding: 20px;
+            border-radius: 12px;
+            color: white;
+            text-align: center;
+        }
+        .level-normal {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+        }
+        .level-silver {
+            background: linear-gradient(135deg, #bdc3c7, #95a5a6);
+        }
+        .level-gold {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+        }
+        .level-diamond {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+        }
+        .level-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        .level-card .discount {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .level-card .requirements {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+        .api-list {
+            display: grid;
+            gap: 12px;
+        }
+        .api-item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .api-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        .api-method {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            margin-right: 16px;
+            min-width: 60px;
+            text-align: center;
+        }
+        .method-post {
+            background: #49cc90;
+            color: white;
+        }
+        .method-get {
+            background: #61affe;
+            color: white;
+        }
+        .api-url {
+            font-family: monospace;
+            font-size: 0.95rem;
+            color: #667eea;
+            flex: 1;
+        }
+        .api-desc {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .test-section {
+            margin-top: 30px;
+        }
+        .test-section h3 {
+            color: #333;
+            margin-bottom: 16px;
+        }
+        .test-form {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .test-form input {
+            padding: 10px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            min-width: 150px;
+        }
+        .test-form input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .result-box {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .token-display {
+            background: #f0f0f0;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            word-break: break-all;
+        }
+        .token-label {
+            font-weight: bold;
+            color: #667eea;
+            margin-right: 8px;
+        }
+    </style>
 </head>
 <body>
-    <h1>会员管理系统首页</h1>
+    <div class="container">
+        <div class="header">
+            <h1>VIP 会员管理系统</h1>
+            <p>版本 2.0 | 基于 Excel 存储的会员系统</p>
+        </div>
+
+        <div class="card">
+            <h2>会员等级</h2>
+            <div class="levels-grid">
+                <div class="level-card level-normal">
+                    <h3>普通会员</h3>
+                    <div class="discount">10折</div>
+                    <div class="requirements">
+                        初始等级<br>
+                        基础会员权益
+                    </div>
+                </div>
+                <div class="level-card level-silver">
+                    <h3>银卡会员</h3>
+                    <div class="discount">9.5折</div>
+                    <div class="requirements">
+                        积分 ≥ 500<br>
+                        消费 ≥ 1000元<br>
+                        消费次数 ≥ 5次
+                    </div>
+                </div>
+                <div class="level-card level-gold">
+                    <h3>金卡会员</h3>
+                    <div class="discount">9折</div>
+                    <div class="requirements">
+                        积分 ≥ 2000<br>
+                        消费 ≥ 5000元<br>
+                        消费次数 ≥ 15次
+                    </div>
+                </div>
+                <div class="level-card level-diamond">
+                    <h3>钻石会员</h3>
+                    <div class="discount">8.5折</div>
+                    <div class="requirements">
+                        积分 ≥ 10000<br>
+                        消费 ≥ 20000元<br>
+                        消费次数 ≥ 50次
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>API 接口列表</h2>
+            <div class="api-list">
+                <div class="api-item">
+                    <span class="api-method method-get">GET</span>
+                    <span class="api-url">/</span>
+                    <span class="api-desc">系统首页</span>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-post">POST</span>
+                    <span class="api-url">/api/v1/register</span>
+                    <span class="api-desc">用户注册</span>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-post">POST</span>
+                    <span class="api-url">/api/v1/login</span>
+                    <span class="api-desc">用户登录</span>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-post">POST</span>
+                    <span class="api-url">/api/v1/logout</span>
+                    <span class="api-desc">退出登录</span>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-post">POST</span>
+                    <span class="api-url">/api/v1/user/info</span>
+                    <span class="api-desc">获取用户信息（含等级、积分）</span>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-post">POST</span>
+                    <span class="api-url">/api/v1/user/signin</span>
+                    <span class="api-desc">每日签到获得积分</span>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-post">POST</span>
+                    <span class="api-url">/api/v1/user/points</span>
+                    <span class="api-desc">获取积分明细</span>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-post">POST</span>
+                    <span class="api-url">/api/v1/user/purchases</span>
+                    <span class="api-desc">查看消费历史</span>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-post">POST</span>
+                    <span class="api-url">/api/v1/user/recommendations</span>
+                    <span class="api-desc">获取个性化推荐商品</span>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-post">POST</span>
+                    <span class="api-url">/api/v1/products</span>
+                    <span class="api-desc">获取商品列表</span>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-post">POST</span>
+                    <span class="api-url">/api/v1/product/purchase</span>
+                    <span class="api-desc">购买商品</span>
+                </div>
+                <div class="api-item">
+                    <span class="api-method method-post">POST</span>
+                    <span class="api-url">/api/v1/levels</span>
+                    <span class="api-desc">获取会员等级配置</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>在线测试</h2>
+            
+            <div id="tokenDisplay" class="token-display" style="display:none;">
+                <span class="token-label">当前 Token:</span><span id="currentToken"></span>
+            </div>
+
+            <div class="test-section">
+                <h3>1. 注册用户</h3>
+                <div class="test-form">
+                    <input type="text" id="regUsername" placeholder="用户名" value="demo_user">
+                    <input type="password" id="regPassword" placeholder="密码" value="123456">
+                    <button class="btn btn-primary" onclick="testRegister()">注册</button>
+                </div>
+            </div>
+
+            <div class="test-section">
+                <h3>2. 用户登录</h3>
+                <div class="test-form">
+                    <input type="text" id="loginUsername" placeholder="用户名" value="demo_user">
+                    <input type="password" id="loginPassword" placeholder="密码" value="123456">
+                    <button class="btn btn-primary" onclick="testLogin()">登录</button>
+                </div>
+            </div>
+
+            <div class="test-section">
+                <h3>3. 快捷测试（登录后可用）</h3>
+                <div class="test-form">
+                    <button class="btn btn-primary" onclick="testUserInfo()">获取用户信息</button>
+                    <button class="btn btn-primary" onclick="testSignIn()">每日签到</button>
+                    <button class="btn btn-primary" onclick="testProducts()">获取商品列表</button>
+                    <button class="btn btn-primary" onclick="testLevels()">查看会员等级</button>
+                    <button class="btn btn-primary" onclick="testRecommendations()">获取推荐商品</button>
+                    <button class="btn btn-primary" onclick="testPurchase()">购买商品测试</button>
+                </div>
+            </div>
+
+            <h3>响应结果</h3>
+            <div id="resultBox" class="result-box">点击上方按钮进行测试...</div>
+        </div>
+    </div>
+
+    <script>
+        let currentToken = null;
+        const baseUrl = '';
+
+        function showResult(data) {
+            const box = document.getElementById('resultBox');
+            box.textContent = JSON.stringify(data, null, 2);
+        }
+
+        function updateTokenDisplay() {
+            const display = document.getElementById('tokenDisplay');
+            const tokenSpan = document.getElementById('currentToken');
+            if (currentToken) {
+                display.style.display = 'block';
+                tokenSpan.textContent = currentToken.substring(0, 50) + '...';
+            } else {
+                display.style.display = 'none';
+            }
+        }
+
+        async function apiCall(endpoint, data = null, needToken = false) {
+            const headers = {
+                'Content-Type': 'application/json'
+            };
+            if (needToken && currentToken) {
+                headers['HTTP-X-TOKEN'] = currentToken;
+            }
+
+            const options = {
+                method: 'POST',
+                headers: headers
+            };
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+
+            try {
+                const response = await fetch(baseUrl + endpoint, options);
+                const result = await response.json();
+                return result;
+            } catch (error) {
+                return { error: error.message };
+            }
+        }
+
+        async function testRegister() {
+            const username = document.getElementById('regUsername').value;
+            const password = document.getElementById('regPassword').value;
+            const result = await apiCall('/api/v1/register', { username, password });
+            showResult(result);
+        }
+
+        async function testLogin() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const result = await apiCall('/api/v1/login', { username, password });
+            showResult(result);
+            
+            if (result.errcode === 0 && result.data && result.data.token) {
+                currentToken = result.data.token;
+                updateTokenDisplay();
+            }
+        }
+
+        async function testUserInfo() {
+            if (!currentToken) {
+                showResult({ error: '请先登录' });
+                return;
+            }
+            const result = await apiCall('/api/v1/user/info', {}, true);
+            showResult(result);
+        }
+
+        async function testSignIn() {
+            if (!currentToken) {
+                showResult({ error: '请先登录' });
+                return;
+            }
+            const result = await apiCall('/api/v1/user/signin', {}, true);
+            showResult(result);
+        }
+
+        async function testProducts() {
+            const result = await apiCall('/api/v1/products', {});
+            showResult(result);
+        }
+
+        async function testLevels() {
+            const result = await apiCall('/api/v1/levels', {});
+            showResult(result);
+        }
+
+        async function testRecommendations() {
+            if (!currentToken) {
+                showResult({ error: '请先登录' });
+                return;
+            }
+            const result = await apiCall('/api/v1/user/recommendations', {}, true);
+            showResult(result);
+        }
+
+        async function testPurchase() {
+            if (!currentToken) {
+                showResult({ error: '请先登录' });
+                return;
+            }
+            const result = await apiCall('/api/v1/product/purchase', { product_id: 1, quantity: 1 }, true);
+            showResult(result);
+        }
+    </script>
 </body>
 </html>
